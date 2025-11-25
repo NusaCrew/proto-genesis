@@ -1,0 +1,33 @@
+# Third-party proto files
+dependencies/
+
+# Generated code
+gen/
+
+# Dependencies
+node_modules/
+vendor/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Buf cache
+.buf/
+
+# Build artifacts
+*.so
+*.dylib
+*.dll
+*.exe
+

@@ -1,0 +1,67 @@
+version: v1
+directories:
+  golang:
+    output: gen/go
+    package: proto-genesis/gen/go
+  nodejs:
+    output: gen/node
+    package: "@proto-genesis/gen"
+
+# Proto generation settings
+proto:
+  version: v1
+  source_dir: proto
+
+  # Enable features
+  features:
+    validation: true
+    grpc_gateway: true
+    swagger: true
+
+# HTTP REST endpoint mappings
+# Ensures request names match endpoint patterns
+endpoints:
+  user_service:
+    service_name: "UserService"
+    base_path: "/api/v1"
+    methods:
+      - name: "CreateUser"
+        http_method: "POST"
+        path: "/user/create"
+        request: "CreateUserRequest"
+        response: "CreateUserResponse"
+
+      - name: "GetUser"
+        http_method: "GET"
+        path: "/user/{id}"
+        request: "GetUserRequest"
+        response: "GetUserResponse"
+
+      - name: "UpdateUser"
+        http_method: "PUT"
+        path: "/user/{id}"
+        request: "UpdateUserRequest"
+        response: "UpdateUserResponse"
+
+      - name: "DeleteUser"
+        http_method: "DELETE"
+        path: "/user/{id}"
+        request: "DeleteUserRequest"
+        response: "DeleteUserResponse"
+
+      - name: "ListUsers"
+        http_method: "GET"
+        path: "/users"
+        request: "ListUsersRequest"
+        response: "ListUsersResponse"
+
+# Validation rules
+validation:
+  enabled: true
+  strict_mode: true
+
+# Package naming conventions
+naming:
+  request_suffix: "Request"
+  response_suffix: "Response"
+  match_endpoint: true  # Ensures request/response names match endpoint names

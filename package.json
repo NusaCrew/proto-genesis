@@ -1,0 +1,34 @@
+{
+  "name": "proto-genesis",
+  "version": "1.0.0",
+  "description": "Proto code generation library for Golang and Node.js",
+  "main": "gen/node/index.js",
+  "scripts": {
+    "generate": "./scripts/generate.sh",
+    "generate:go": "./scripts/generate.sh --go-only",
+    "generate:node": "./scripts/generate.sh --node-only",
+    "install-deps": "./scripts/install-deps.sh",
+    "server": "node examples/server.js",
+    "client": "node examples/client.js",
+    "client:generated": "node examples/client-generated.js"
+  },
+  "keywords": [
+    "protobuf",
+    "grpc",
+    "code-generation",
+    "golang",
+    "nodejs"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@grpc/grpc-js": "^1.9.0",
+    "@grpc/proto-loader": "^0.7.10",
+    "grpc-tools": "^1.12.4",
+    "grpc_tools_node_protoc_ts": "^5.3.3",
+    "ts-protoc-gen": "^0.15.0"
+  },
+  "dependencies": {
+    "google-protobuf": "^3.21.2"
+  }
+}

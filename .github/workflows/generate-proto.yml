@@ -1,0 +1,179 @@
+name: Generate Proto Code
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+    paths:
+      - 'proto/**/*.proto'
+      - '.github/workflows/generate-proto.yml'
+  pull_request:
+    paths:
+      - 'proto/**/*.proto'
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'Generation target'
+        required: false
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - go-only
+          - node-only
+
+env:
+  GO_VERSION: '1.21'
+  NODE_VERSION: '18'
+
+jobs:
+  validate-proto:
+    name: Validate Proto Files
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup buf
+        uses: bufbuild/buf-setup-action@v1
+        with:
+          version: 'latest'
+
+      - name: Lint proto files
+        run: buf lint
+
+      - name: Check for breaking changes
+        if: github.event_name == 'pull_request'
+        run: |
+          buf breaking --against "https://github.com/${{ github.repository }}.git#branch=${{ github.base_ref }}"
+
+  generate-go:
+    name: Generate Go Code
+    runs-on: ubuntu-latest
+    needs: validate-proto
+    if: |
+      github.event_name != 'workflow_dispatch' || 
+      github.event.inputs.target == 'all' || 
+      github.event.inputs.target == 'go-only'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v4
+        with:
+          go-version: ${{ env.GO_VERSION }}
+
+      - name: Install protoc
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y protobuf-compiler
+
+      - name: Install Go protoc plugins
+        run: |
+          go install google.golang.org/protobuf/cmd/protoc-gen-go@latest
+          go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@latest
+          go install github.com/grpc-ecosystem/grpc-gateway/v2/protoc-gen-grpc-gateway@latest
+          go install github.com/grpc-ecosystem/grpc-gateway/v2/protoc-gen-openapiv2@latest
+          go install github.com/envoyproxy/protoc-gen-validate@latest
+
+      - name: Setup buf
+        uses: bufbuild/buf-setup-action@v1
+
+      - name: Generate Go code
+        run: |
+          chmod +x scripts/generate.sh
+          ./scripts/generate.sh --go-only
+
+      - name: Upload Go artifacts
+        uses: actions/upload-artifact@v3
+        with:
+          name: go-generated-code
+          path: gen/go/
+          retention-days: 30
+
+      - name: Commit generated code (optional)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add gen/go/
+          git diff --staged --quiet || git commit -m "chore: update generated Go code [skip ci]"
+          git push
+
+  generate-node:
+    name: Generate Node.js Code
+    runs-on: ubuntu-latest
+    needs: validate-proto
+    if: |
+      github.event_name != 'workflow_dispatch' || 
+      github.event.inputs.target == 'all' || 
+      github.event.inputs.target == 'node-only'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Setup Go (for proto includes)
+        uses: actions/setup-go@v4
+        with:
+          go-version: ${{ env.GO_VERSION }}
+
+      - name: Install dependencies
+        run: |
+          npm install
+
+      - name: Install protoc
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y protobuf-compiler
+
+      - name: Install Go protoc plugins (for includes)
+        run: |
+          go install github.com/envoyproxy/protoc-gen-validate@latest
+          go install github.com/grpc-ecosystem/grpc-gateway/v2/protoc-gen-grpc-gateway@latest
+
+      - name: Generate Node.js code
+        run: |
+          chmod +x scripts/generate.sh
+          ./scripts/generate.sh --node-only
+
+      - name: Upload Node.js artifacts
+        uses: actions/upload-artifact@v3
+        with:
+          name: node-generated-code
+          path: gen/node/
+          retention-days: 30
+
+      - name: Commit generated code (optional)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add gen/node/
+          git diff --staged --quiet || git commit -m "chore: update generated Node.js code [skip ci]"
+          git push
+
+  summary:
+    name: Generation Summary
+    runs-on: ubuntu-latest
+    needs: [ generate-go, generate-node ]
+    if: always()
+    steps:
+      - name: Check results
+        run: |
+          echo "## Proto Code Generation Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "✅ Proto validation: ${{ needs.validate-proto.result }}" >> $GITHUB_STEP_SUMMARY
+          echo "✅ Go generation: ${{ needs.generate-go.result }}" >> $GITHUB_STEP_SUMMARY
+          echo "✅ Node.js generation: ${{ needs.generate-node.result }}" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### Generated Artifacts" >> $GITHUB_STEP_SUMMARY
+          echo "- Go code available in artifacts" >> $GITHUB_STEP_SUMMARY
+          echo "- Node.js code available in artifacts" >> $GITHUB_STEP_SUMMARY
+

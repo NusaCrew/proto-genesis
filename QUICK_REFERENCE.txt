@@ -1,0 +1,157 @@
+╔═══════════════════════════════════════════════════════════════════╗
+║                    Proto-Genesis - QUICK REFERENCE                     ║
+╚═══════════════════════════════════════════════════════════════════╝
+
+🚀 GETTING STARTED
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Install Dependencies:
+   ./scripts/install-deps.sh
+
+2. Validate Configuration:
+   ./scripts/validate.sh
+
+3. Generate Code:
+   ./scripts/generate.sh
+
+4. Test Examples:
+   npm install
+   node examples/server.js    # Terminal 1
+   node examples/client.js    # Terminal 2
+
+
+📋 COMMON COMMANDS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+make help              Show all commands
+make install           Install all dependencies
+make generate          Generate Go + Node.js code
+make generate-go       Generate Go code only
+make generate-node     Generate Node.js code only
+make clean             Clean generated files
+make lint              Lint proto files
+make validate          Validate configuration
+
+
+📁 PROJECT STRUCTURE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+proto/v1/              Proto definitions with versioning
+gen/go/                Generated Go code
+gen/node/              Generated Node.js code
+scripts/               Generation and utility scripts
+config/                Configuration files
+examples/              Working example code
+.github/workflows/     CI/CD automation
+
+
+🌐 HTTP ENDPOINTS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+POST   /api/v1/user/create       Create user
+GET    /api/v1/user/{id}         Get user by ID
+PUT    /api/v1/user/{id}         Update user
+DELETE /api/v1/user/{id}         Delete user
+GET    /api/v1/users              List users (paginated)
+
+
+✅ VALIDATION RULES INCLUDED
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✓ Email format and length (5-100 chars)
+✓ Age range (18-120)
+✓ Phone number pattern (international)
+✓ Name length (1-50 chars)
+✓ Status enum (active/inactive/suspended)
+✓ Required field validation
+
+
+📚 DOCUMENTATION FILES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+README.md              Main documentation
+SETUP_COMPLETE.md      Setup checklist & next steps
+QUICKSTART.md          5-minute getting started guide
+USAGE.md               Detailed usage examples
+ENDPOINT_MATCHING.md   Naming conventions guide
+PROJECT_OVERVIEW.md    Complete project deep dive
+
+
+🔧 CUSTOMIZATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Add New Proto File:
+   - Create: proto/v1/newservice.proto
+   - Define service with validation
+   - Add HTTP annotations
+   - Update config/proto-config.yaml
+   - Run: ./scripts/generate.sh
+
+2. Create New Version:
+   - mkdir proto/v2
+   - Copy and modify proto files
+   - Update package names
+   - Run: ./scripts/generate.sh
+
+
+🎯 KEY FEATURES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✓ Go + Node.js code generation
+✓ Built-in field validation (protoc-gen-validate)
+✓ HTTP REST gateway (grpc-gateway)
+✓ API versioning support
+✓ OpenAPI/Swagger docs
+✓ GitHub Actions CI/CD
+✓ Manual generation scripts
+✓ Request/response name matching
+
+
+🐛 TROUBLESHOOTING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+"protoc not found"     → Run: ./scripts/install-deps.sh
+"buf not found"        → brew install bufbuild/buf/buf
+"Permission denied"    → chmod +x scripts/*.sh
+Go module errors       → go mod tidy
+Node errors            → npm install
+
+
+💡 TIPS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+• Always run validate.sh before generate.sh
+• Generated code is in gen/ (git-ignored)
+• Use make help to see all commands
+• Check examples/ for implementation patterns
+• Config file maps requests to endpoints
+• Follow naming: MethodName + Request/Response
+
+
+📞 SAMPLE API CALL
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+curl -X POST http://localhost:8080/api/v1/user/create \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "user@example.com",
+    "first_name": "John",
+    "last_name": "Doe",
+    "phone": "+1234567890",
+    "age": 30
+  }'
+
+
+🎓 LEARNING PATH
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Beginner:    Install → Validate → Generate → View gen/
+Intermediate: Modify proto → Add validation → Regenerate
+Advanced:     New service → Versioning → CI/CD setup
+
+
+╔═══════════════════════════════════════════════════════════════════╗
+║  Ready to start? Run: ./scripts/install-deps.sh                   ║
+║  Need help? Read: SETUP_COMPLETE.md                               ║
+╚═══════════════════════════════════════════════════════════════════╝
+
